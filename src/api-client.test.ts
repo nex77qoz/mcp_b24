@@ -156,6 +156,17 @@ describe("Bitrix24ApiClient — pagination", () => {
   beforeEach(() => { fetchMock = vi.fn(); global.fetch = fetchMock as unknown as typeof fetch; });
   afterEach(() => vi.restoreAllMocks());
 
+  it.each([false, true])("reads result.tasks with autoPaginate=%s", async (autoPaginate) => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ result: { tasks: [{ id: "1" }] }, next: 1, total: 2 }))
+      .mockResolvedValueOnce(jsonResponse({ result: { tasks: [{ id: "2" }] }, total: 2 }));
+    const client = new Bitrix24ApiClient(webhookConfig({ autoPaginate }));
+    const out = await client.list("tasks.task.list");
+    expect(out.rows).toEqual(autoPaginate ? [{ id: "1" }, { id: "2" }] : [{ id: "1" }]);
+    expect(out.total).toBe(2);
+    expect(out.next).toBe(autoPaginate ? undefined : 1);
+  });
+
   it("returns single page when autoPaginate is off", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ result: [{ ID: "1" }], next: 50, total: 100 }));
     const client = new Bitrix24ApiClient(webhookConfig());

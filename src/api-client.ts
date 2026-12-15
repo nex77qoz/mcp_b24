@@ -309,6 +309,7 @@ function extractRows<T>(result: unknown): T[] {
   if (result && typeof result === "object") {
     const obj = result as Record<string, unknown>;
     if (Array.isArray(obj.items)) return obj.items as T[];
+    if (Array.isArray(obj.tasks)) return obj.tasks as T[];
     if (Array.isArray(obj.list)) return obj.list as T[];
     if (Array.isArray(obj.result)) return obj.result as T[];
   }
